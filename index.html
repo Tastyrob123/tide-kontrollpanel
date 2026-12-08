@@ -367,6 +367,42 @@ document.querySelectorAll('a[href="#"]').forEach(a=>a.addEventListener('click',e
  document.querySelectorAll('.mulde').forEach(m=>m.addEventListener('click',e=>{const k=e.target.closest('.mulde > :not(.nl-knopf)');if(!k||k.classList.contains('an'))return;
   k.classList.add('mk-spaet');setTimeout(()=>k.classList.remove('mk-spaet'),700);
   if(k.tagName==='A'&&k.getAttribute('href')&&k.getAttribute('href')!=='#'){e.preventDefault();m.querySelectorAll(':scope > .an').forEach(x=>x.classList.remove('an'));k.classList.add('an');setTimeout(()=>location.href=k.href,660);}},true));
+// Hero als Vorhang (Robert 09.12.2026, wie im KINILAW-Hero): beim ersten Scrollen gehen die Bildspalten nacheinander hoch
+(function(){
+ const k=document.querySelector('.held');if(!k)return;
+ const H=document.documentElement,reihe=[...k.querySelectorAll('.held__reihe li')];
+ const mq=matchMedia('(min-width:861px) and (prefers-reduced-motion:no-preference)');
+ let zustand='held',sperre=0,uhr=0,gebunden=false,ty=null;
+ const DAUER=()=>Math.max(0,reihe.length-1)*70+900;
+ reihe.forEach((li,i)=>li.style.setProperty('--ri',i));
+ const an=()=>mq.matches&&k.classList.contains('held--zieht');
+ function runter(){if(zustand!=='held')return;zustand='zieht';sperre=Date.now()+DAUER()+500;scrollTo(0,0);
+  H.classList.remove('held-zu-inhalt');k.classList.add('held--hoch');
+  clearTimeout(uhr);uhr=setTimeout(()=>{k.classList.add('held--weg');zustand='unten';binde();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(zustand==='unten')H.classList.remove('held-zu');}));},DAUER());}
+ function hoch(){if(zustand!=='unten'||scrollY>2)return;zustand='zieht';sperre=Date.now()+DAUER()+500;
+  k.classList.remove('held--weg');requestAnimationFrame(()=>{if(zustand!=='zieht')return;H.classList.add('held-zu');requestAnimationFrame(()=>{if(zustand==='zieht')k.classList.remove('held--hoch');});});
+  clearTimeout(uhr);uhr=setTimeout(()=>{zustand='held';binde();},DAUER());}
+ function rad(e){if(!an())return;
+  if(zustand==='held'||zustand==='zieht'||Date.now()<sperre){if(zustand!=='unten'||scrollY<=2)e.preventDefault();}
+  if(Date.now()<sperre)return;
+  if(zustand==='held'&&e.deltaY>4)runter();else if(zustand==='unten'&&scrollY<=2&&e.deltaY<-4){e.preventDefault();hoch();}}
+ addEventListener('touchstart',e=>{ty=e.touches[0].clientY;},{passive:true});
+ function wisch(e){if(!an()||ty==null)return;const d=ty-e.touches[0].clientY;
+  if(zustand==='held'){e.preventDefault();if(d>24&&Date.now()>=sperre)runter();}
+  else if(zustand==='unten'&&scrollY<=2&&d<-24&&Date.now()>=sperre){e.preventDefault();hoch();}}
+ function binde(){const soll=an()&&(zustand!=='unten'||scrollY<=2);if(soll===gebunden)return;gebunden=soll;
+  const f=soll?addEventListener:removeEventListener;f.call(window,'wheel',rad,{passive:false});f.call(window,'touchmove',wisch,{passive:false});}
+ addEventListener('keydown',e=>{if(!an()||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  const r=['ArrowDown','PageDown',' ','End'].includes(e.key),h=['ArrowUp','PageUp','Home'].includes(e.key);
+  if(zustand==='held'&&r){e.preventDefault();runter();}else if(zustand==='unten'&&scrollY<=2&&h){e.preventDefault();hoch();}});
+ addEventListener('scroll',binde,{passive:true});
+ function richte(){const ein=mq.matches;k.classList.toggle('held--zieht',ein);
+  if(!ein){H.classList.remove('held-zu','held-zu-inhalt');k.classList.remove('held--hoch','held--weg');zustand='held';binde();return;}
+  if(zustand==='held'){H.classList.add('held-zu','held-zu-inhalt');scrollTo(0,0);}binde();}
+ richte();
+ if(location.hash&&mq.matches)runter();
+ if(mq.addEventListener)mq.addEventListener('change',richte);
+})();
 (function(){const d=document.getElementById('held-datum');if(d)d.textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});})();
 (function(){
  const ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;

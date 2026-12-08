@@ -1449,3 +1449,16 @@ body{background:#14120A;background-image:none}
 .online.quer .ogitter{grid-template-columns:repeat(2,minmax(0,1fr))}
 .besucher .bkpi:not(.az-kpi){grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:760px){.besucher .bkpi:not(.az-kpi){grid-template-columns:minmax(0,1fr)}}
+
+/* Hero als Vorhang (Robert 09.12.2026, wie im KINILAW-Hero): die Bildspalten gehen beim ersten Scrollen nacheinander hoch */
+@media (min-width:861px) and (prefers-reduced-motion:no-preference){
+ .held.held--zieht{position:fixed;left:0;right:0;top:51px;bottom:0;min-height:0;z-index:15;background:transparent}
+ .held--zieht .held__reihe li{transition:transform .9s cubic-bezier(.7,0,.2,1);transition-delay:calc(var(--ri,0) * .07s)}
+ .held--zieht .held__oben{transition:opacity .45s ease,transform .7s cubic-bezier(.7,0,.2,1)}
+ .held--zieht.held--hoch .held__reihe li{transform:translate3d(0,-112%,0)}
+ .held--zieht.held--hoch .held__oben{opacity:0;transform:translate3d(0,-60px,0)}
+ .held--zieht.held--weg{visibility:hidden;pointer-events:none}
+ .held--zieht:not(.held--weg) .held__reihe li,.held--zieht:not(.held--weg) .held__oben{will-change:transform}
+ html.held-zu,html.held-zu body{overflow:hidden}
+ html.held-zu-inhalt .buehne{transform:translate3d(0,100vh,0)}
+}
