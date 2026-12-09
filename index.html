@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" class="warten"><head><meta charset="utf-8"><script src="ts-sicher.js?v=1"></script><script src="besuch.js" defer></script><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="de" class="warten"><head><meta charset="utf-8"><script src="ts-sicher.js?v=1"></script><script src="wiederkehr.js?v=1"></script><script src="besuch.js" defer></script><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zentrale · TIDE Boutique Hotel Hamburg</title>
 <link rel="preload" href="fonts/Marcellus.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/Jost.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -379,11 +379,11 @@ document.querySelectorAll('a[href="#"]').forEach(a=>a.addEventListener('click',e
  const wl=document.querySelector('.wahlleiste');
  const kopf=()=>{if(wl)wl.classList.toggle('wl-aus',an()&&zustand!=='held'&&scrollY<140);};
  function runter(){if(zustand!=='held')return;zustand='zieht';sperre=Date.now()+DAUER()+500;scrollTo(0,0);
-  H.classList.remove('held-zu-inhalt');k.classList.add('held--hoch');kopf();
+  H.classList.remove('held-zu-inhalt');k.classList.add('held--hoch');kopf();requestAnimationFrame(()=>requestAnimationFrame(()=>document.dispatchEvent(new Event('held-auf'))));
   clearTimeout(uhr);uhr=setTimeout(()=>{k.classList.add('held--weg');zustand='unten';kopf();binde();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(zustand==='unten')H.classList.remove('held-zu');}));},DAUER());}
  function hoch(){if(zustand!=='unten'||scrollY>2)return;zustand='zieht';sperre=Date.now()+DAUER()+500;
   k.classList.remove('held--weg');requestAnimationFrame(()=>{if(zustand!=='zieht')return;H.classList.add('held-zu');requestAnimationFrame(()=>{if(zustand==='zieht')k.classList.remove('held--hoch');});});
-  clearTimeout(uhr);uhr=setTimeout(()=>{zustand='held';kopf();binde();},DAUER());}
+  clearTimeout(uhr);uhr=setTimeout(()=>{zustand='held';kopf();binde();document.dispatchEvent(new Event('held-zu'));},DAUER());}
  function rad(e){if(!an())return;
   if(zustand==='held'||zustand==='zieht'||Date.now()<sperre){if(zustand!=='unten'||scrollY<=2)e.preventDefault();}
   if(Date.now()<sperre)return;
@@ -405,6 +405,46 @@ document.querySelectorAll('a[href="#"]').forEach(a=>a.addEventListener('click',e
  if(location.hash&&mq.matches)runter();
  if(mq.addEventListener)mq.addEventListener('change',richte);
 })();
+// Auftakt wie bei KINILAW (Robert 09.12.2026): nach dem Hochziehen des Heros baut sich die Seitenleiste Eintrag für Eintrag auf,
+// die erste Fläche fliegt herein, die Bogenbilder zoomen, Zeichen, Titel, Zeilen und Knöpfe erscheinen; bei jeder Rückkehr wieder
+(function(){
+ const o=document.querySelector('.oben'),k=document.querySelector('.held');if(!o||!k)return;
+ const mq=matchMedia('(min-width:861px) and (prefers-reduced-motion:no-preference)');if(!mq.matches||!('IntersectionObserver' in window))return;
+ const H=document.documentElement,m=o.querySelector('.spalte .marke');
+ if(m){[...m.querySelectorAll('.tools .tool,.fakten p,.marke>.tool')].forEach((a,i)=>a.style.setProperty('--ar',i));
+  m.querySelectorAll('.ic path,.ic circle,.ic rect').forEach(e=>e.setAttribute('pathLength','1'));}
+ o.querySelectorAll('.haupt>.flaeche:first-child .bereich').forEach((b,i)=>b.style.setProperty('--ak',i));
+ H.classList.add('ta');
+ let sicht=false,frei=!k.classList.contains('held--zieht')||k.classList.contains('held--weg');
+ const spiel=()=>{if(sicht&&frei)o.classList.add('ta-an');};
+ const zurueck=()=>{o.classList.add('ta-sofort');o.classList.remove('ta-an');requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.remove('ta-sofort')));};
+ document.addEventListener('held-auf',()=>{frei=true;if(o.classList.contains('ta-an'))zurueck();requestAnimationFrame(spiel);});
+ document.addEventListener('held-zu',()=>{frei=false;zurueck();});
+ new IntersectionObserver(es=>es.forEach(e=>{const rh=e.rootBounds?e.rootBounds.height:innerHeight;
+  if(e.isIntersecting&&(e.intersectionRatio>=.15||e.intersectionRect.height>=rh*.25)){if(!sicht){sicht=true;spiel();}}
+  else if(!e.isIntersecting&&sicht){sicht=false;zurueck();}}),{threshold:[0,.15,.3]}).observe(o);
+})();
+// Auftritte wie bei KINILAW (Robert 09.12.2026), Vorlage dash.js: jedes Stück (Kopf, Kachel, Tafel, Karte) tritt herein (dx-tritt → dx-da),
+// gestaffelt um 0,11 s, die Fotos zoomen von 1,15 auf 1; Zeilen und Balken in den Tafeln kommen nach ([data-ein] → dx-ein); bei jedem Scrollen wieder (Wiederkehr)
+(function(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)||!window.Wiederkehr)return;
+ const H=document.documentElement;H.classList.add('kt');
+ const TA=matchMedia('(min-width:861px) and (prefers-reduced-motion:no-preference)').matches;
+ const weg=e=>e.closest('.fuell')||(TA&&e.closest('.oben .spalte .marke,.oben .haupt>.flaeche:first-child'));
+ const sofort=(el,c)=>{el.classList.add('kt-sofort');el.classList.remove(c);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('kt-sofort')));};
+ let teile=[...document.querySelectorAll('.buehne :is(.kopf,.bereich,.kachel,.tafel:not(.bew-in),.karte,.video,.farbe,.schrift)')].filter(t=>!weg(t));
+ teile=teile.filter(t=>!teile.some(x=>x!==t&&x.contains(t)));
+ teile.forEach(t=>{t.classList.add('kt-tritt');t.querySelectorAll(':is(.bild,.obild,.karte,.video) img,.kachel>img').forEach(i=>i.classList.add('kt-zoom'));if(t.matches('.kachel,.karte,.video')&&t.querySelector(':scope>img'))t.querySelector(':scope>img').classList.add('kt-zoom');});
+ const wk=Wiederkehr({an:(el,dir,i)=>{const td=el.classList.contains('kopf')?0:i*0.11;el.style.setProperty('--wk-dir',dir);el.style.setProperty('--td',td.toFixed(2)+'s');el.classList.add('kt-da');},
+  aus:el=>sofort(el,'kt-da')});
+ teile.forEach(t=>wk.beobachte(t));
+ const boxen=new Set();
+ document.querySelectorAll('.buehne :is(.tool,.meist,.zeile,.thema,.az-zeile,.balken,.spur,.ml)').forEach(z=>{if(weg(z))return;const b=z.closest('.tafel,.flaeche');if(b)boxen.add(b);});
+ boxen.forEach(b=>{b.classList.add('kt-box');const n=new Map();b.querySelectorAll(':is(.tool,.meist,.zeile,.thema,.az-zeile)').forEach(z=>{const p=z.parentNode,i=n.get(p)||0;n.set(p,i+1);z.classList.add('kt-zeile');z.style.setProperty('--i',i);});
+  b.querySelectorAll('.balken').forEach(g=>[...g.children].forEach((x,i)=>x.style.setProperty('--i',i)));});
+ const we=Wiederkehr({an:(el,dir)=>{el.style.setProperty('--wk-dir',dir);el.classList.add('kt-ein');},aus:el=>sofort(el,'kt-ein')});
+ boxen.forEach(b=>we.beobachte(b));
+})();
 (function(){const d=document.getElementById('held-datum');if(d)d.textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});})();
 (function(){
  const ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -412,7 +452,8 @@ document.querySelectorAll('a[href="#"]').forEach(a=>a.addEventListener('click',e
  const H=document.documentElement;H.classList.add('auf-an');
  // Titel in eine Maske legen, damit sie hochrollen
  document.querySelectorAll('.kopf h2,.tafel h3,.tfuss h3,.bereich h3').forEach(h=>{h.innerHTML='<span class="roll"><span>'+h.innerHTML+'</span></span>';});
- const gruppen=[...document.querySelectorAll('.flaeche')];
+ const TA=matchMedia('(min-width:861px) and (prefers-reduced-motion:no-preference)').matches;
+ const gruppen=[];  // Flächen bewegen sich wie bei KINILAW (Skript «Auftritte wie bei KINILAW»), nicht mehr über dieses Hereinkommen
  const fmt=(v,k)=>k?v.toFixed(1).replace('.',','):Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'’');
  function zStart(z){if(z.dataset.los)return;delete z.dataset.warte;z.dataset.los=1;if(!z.dataset.fertig)z.dataset.fertig=z.textContent;const nr=z._n=(z._n||0)+1;
   // Die fertige Zahl hält ihren Platz; gezählt wird darüber, rechtsbündig. So springt nichts daneben.
@@ -450,11 +491,13 @@ document.querySelectorAll('a[href="#"]').forEach(a=>a.addEventListener('click',e
    const ziel=+m[1].replace(/’/g,''),sp=document.createElement('span');sp.textContent=m[1];sp.style.cssText='display:inline-block;text-align:right;font:inherit;letter-spacing:inherit';
    e.style.whiteSpace='nowrap';e.replaceChild(sp,n);if(m[2])sp.after(m[2]);sp.style.minWidth=(sp.offsetWidth+1)+'px';const d=1700,w=280+i*45;sp.textContent='0';
    setTimeout(()=>{if(t._n!==nr)return;const t0=performance.now();(function f(z){if(t._n!==nr)return;const x=Math.min(1,(z-t0)/d),v=Math.round(ziel*(1-Math.pow(1-x,4)));sp.textContent=v.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'’');if(x<1)requestAnimationFrame(f);})(t0);},w);});}
- document.querySelectorAll('.besucher.breit,.az-zeit,.az-art,.az-such').forEach(t=>t.classList.add('fuell'));
+ document.querySelectorAll('.besucher.breit,.az-zeit,.az-art,.az-such').forEach(t=>{t.classList.add('fuell');t.querySelectorAll('.bereich,.kachel,.tafel:not(.bew-in),.karte,.video,.farbe,.schrift,.tool,.meist,.zeile,.thema,.az-zeile').forEach(e=>e.classList.add('auf'));});
+ document.querySelectorAll('.zaehl').forEach(z=>{if(!z.closest('.fuell'))z.dataset.warte=1;});
+ const zpruef=()=>dispatchEvent(new Event('scroll'));document.addEventListener('held-auf',()=>setTimeout(zpruef,60));addEventListener('load',zpruef);
  const fpruef=()=>document.querySelectorAll('.fuell').forEach(t=>{const b=t.getBoundingClientRect(),vh=innerHeight;
   if(t.classList.contains('voll')){if(b.bottom<0||b.top>vh)fuellenZurueck(t);}else if(b.top<vh*0.86&&b.bottom>vh*0.1)fuellen(t);});addEventListener('scroll',fpruef,{passive:true});addEventListener('load',fpruef);
  addEventListener('scroll',wecken,{passive:true});addEventListener('resize',wecken);
- function los(){H.classList.remove('warten');wecken();}
+ function los(){H.classList.remove('warten');wecken();zpruef();}
  // erster Blick komplett: warten, bis die Bilder im ersten Bild geladen sind
  const erste=[...document.images].filter(i=>i.getBoundingClientRect().top<innerHeight);
  let offen=erste.filter(i=>!i.complete).length;if(!offen)los();else{erste.forEach(i=>{if(!i.complete){const w=()=>{if(--offen===0)los();};i.addEventListener('load',w,{once:true});i.addEventListener('error',w,{once:true});}});setTimeout(()=>H.classList.contains('warten')&&los(),2500);}
