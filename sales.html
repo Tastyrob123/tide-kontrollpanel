@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="stil.css">
 </head><body>
 <div class="kulisse" aria-hidden="true"></div>
-<div class="wahlleiste"><a href="../index.html">← Erste fünf Fassungen</a><span class="wahl mulde"><a href="index.html">Alle acht</a><a href="marketing.html">Marketing · 5</a><a href="sales.html" class=an>Sales · 2</a><a href="fb.html">F&B · 1</a></span><span>Universeller Stil · TIDE Boutique Hotel Hamburg</span></div>
+<div class="wahlleiste"><a class="wl-website" href="https://tastyrob123.github.io/tide/" target="_blank" rel="noopener"><span class="wl-t">Website ansehen</span><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></i></a></div>
 <!--held--><section class="held held--wenig" style="--fn:2" aria-label="Zentrale"><nav class="held__reihe" aria-label="Werkzeuge"><ol><li><a class="held__k" href="#" data-k="1" style="--i:0"><picture><source media="(max-width:800px)" srcset="img/h-steg-band.webp 1200w" sizes="100vw"><img src="img/h-steg-800.webp" srcset="img/h-steg-800.webp 800w, img/h-steg-1600.webp 1600w" sizes="50vw" width="800" height="889" alt="Zwei Gäste gehen über den Steg zur Bar" decoding="sync" fetchpriority="high"></picture><span class="held__t"><span class="held__w">Gäste</span><b>Anfragen-Postfach</b><small>3 Anfragen offen · <b>6 offene Fragen</b></small><i class="held__p" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></i></span></a></li><li><a class="held__k" href="#" data-k="2" style="--i:1"><picture><source media="(max-width:800px)" srcset="img/h-luftbild-band.webp 1200w" sizes="100vw"><img src="img/h-luftbild-800.webp" srcset="img/h-luftbild-800.webp 800w, img/h-luftbild-1600.webp 1600w" sizes="50vw" width="800" height="889" alt="Das Haus von oben, mit Steg und Elbe" decoding="sync" fetchpriority="high"></picture><span class="held__t"><span class="held__w">Besucher</span><b>Besucherbuch</b><small>2’418 Besuche in 14 Tagen</small><i class="held__p" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></i></span></a></li></ol></nav><div class="held__oben"><img class="held__logo" src="img/tide-logo-kalk.svg" alt="TIDE Boutique Hotel Hamburg" style="aspect-ratio:3300/1062"><h1 class="held__titel">Zentrale</h1><p class="held__ort"><span>Hamburg 53°33′ N 10°00′ E</span><span class="held__pkt" aria-hidden="true">·</span><span>General Luna 9°47′ N 126°09′ E</span></p><p class="held__gruss"><span>Guten Tag.</span> Womit fangen wir an?</p><p class="held__datum" id="held-datum"></p></div></section><!--/held-->
 <main class="buehne">
 <div class="oben">
@@ -310,6 +310,7 @@ document.querySelectorAll('.msite').forEach(m=>{
   const ed=e.target.closest('.ed');if(ed){e.preventDefault();m.querySelectorAll('.ed.gewaehlt').forEach(x=>{if(x!==ed)x.classList.remove('gewaehlt');});
    ed.classList.toggle('gewaehlt');wahl.textContent=ed.classList.contains('gewaehlt')?(ed.dataset.feld+' ausgewählt'):'';}});
  document.addEventListener('click',e=>{if(!m.contains(e.target))aus();});
+ m.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')aus();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')aus();});
  m.closest('.vorschau').querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>sc.scrollTo({top:0,behavior:'smooth'})));
 });
