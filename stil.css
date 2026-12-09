@@ -1452,7 +1452,7 @@ body{background:#14120A;background-image:none}
 
 /* Hero als Vorhang (Robert 09.12.2026, wie im KINILAW-Hero): die Bildspalten gehen beim ersten Scrollen nacheinander hoch */
 @media (min-width:861px) and (prefers-reduced-motion:no-preference){
- .held.held--zieht{position:fixed;left:0;right:0;top:51px;bottom:0;min-height:0;z-index:15;background:transparent}
+ .held.held--zieht{position:fixed;left:0;right:0;top:0;bottom:0;min-height:0;z-index:15;background:transparent}
  .held--zieht .held__reihe li{transition:transform .9s cubic-bezier(.7,0,.2,1);transition-delay:calc(var(--ri,0) * .07s)}
  .held--zieht .held__oben{transition:opacity .45s ease,transform .7s cubic-bezier(.7,0,.2,1)}
  .held--zieht.held--hoch .held__reihe li{transform:translate3d(0,-112%,0)}
@@ -1462,3 +1462,54 @@ body{background:#14120A;background-image:none}
  html.held-zu,html.held-zu body{overflow:hidden}
  html.held-zu-inhalt .buehne{transform:translate3d(0,100vh,0)}
 }
+
+/* Eintauchen wie bei KINILAW (Robert 09.12.2026, «Ja, umbauen») */
+/* 1. Kopfleiste: kein Balken mehr, die Knöpfe schweben als helle Kapseln über den Bildern */
+.wahlleiste{position:fixed;top:0;left:0;right:0;z-index:30;padding:16px 24px 0;background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;pointer-events:none;transition:transform .25s cubic-bezier(.2,.7,.2,1),opacity .25s ease}
+.wahlleiste>*{pointer-events:auto}
+.wahlleiste.wl-aus{transform:translateY(-90px);opacity:0}
+.wahlleiste>a:first-child,.wahlleiste>span:last-child,.wahlleiste>.wahl{display:inline-flex;align-items:center;height:46px;border-radius:10px;color:#19100b;opacity:1;
+ background:linear-gradient(#fcf9f2,#f6f0e5 52%,#eee2ca);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(77,35,13,.28),0 16px 30px -16px rgba(12,7,4,.6),0 3px 8px -3px rgba(12,7,4,.3);
+ font:500 13px/1 var(--text);letter-spacing:.12em;text-transform:uppercase}
+.wahlleiste>a:first-child,.wahlleiste>span:last-child{padding:1px 18px 0}
+.wahlleiste>.wahl{height:58px;border-radius:12px;padding:0 8px;gap:4px;margin-top:-6px;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #4d230d,0 18px 34px -22px rgba(25,16,11,.55)}
+.wahlleiste>.wahl a{color:#4d230d;opacity:.85;padding:9px 14px;border-radius:8px}
+.wahlleiste>.wahl a.an{background:none;color:#19100b;opacity:1;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.wahlleiste>.wahl a:hover{opacity:1}
+.held{min-height:max(100svh,720px)}
+@media (max-width:860px){.wahlleiste{padding:10px 12px 0}.wahlleiste>.wahl{height:46px;margin-top:0;font-size:13px}.wahlleiste>.wahl a{padding:7px 9px}}
+@media (max-width:800px){.held{min-height:0}.held__oben{padding-top:80px}}
+/* 2. Seitenleiste: dunkel und durchscheinend */
+.spalte .marke.ton-hell{--flaeche:transparent;--tafel:rgba(255,245,225,.05);--schrift:#f6eedf;--leise:rgba(246,238,223,.7);--linie:rgba(248,238,217,.1);--akzent:#d9b98a;--akzent-schrift:#19100b;
+ color:#f6eedf;background:linear-gradient(170deg,rgba(34,22,15,.86),rgba(21,12,7,.88) 60%,rgba(17,10,6,.9))!important;border:1px solid rgba(230,207,174,.35)!important;box-shadow:0 40px 80px -50px rgba(0,0,0,.95)}
+.spalte .marke.ton-hell::before{background:linear-gradient(160deg,rgba(255,240,215,.06),transparent 40%)}
+.spalte .marke.ton-hell.tapete::after{background-image:url(img/tapete-dunkel.svg)}
+.spalte .marke.ton-hell .tool{background:transparent;box-shadow:none;color:#f6eedf}
+.spalte .marke.ton-hell .tool:hover{background:rgba(255,245,225,.05);box-shadow:none}
+.spalte .marke.ton-hell .tool.an{background:rgba(255,245,225,.09);box-shadow:inset 0 0 0 1px rgba(230,207,174,.22)}
+.spalte .marke.ton-hell .ic,.spalte .marke.ton-hell .taste{color:#d9b98a;background:rgba(255,245,225,.06);box-shadow:inset 0 0 0 1px rgba(230,207,174,.16)}
+.spalte .marke.ton-hell .tool small{color:rgba(246,238,223,.62)}
+.spalte .marke.ton-hell .tool.an .badge{background:#E9CC94;color:#1a120c}
+.wahlleiste>.mulde>:not(.nl-knopf){background:none!important;box-shadow:none!important;color:#4d230d}
+.wahlleiste>.mulde>:not(.an):not(.nl-knopf):hover{background:rgba(77,35,13,.07)!important;color:#19100b}
+.wahlleiste>.mulde>.an{color:#19100b!important;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.wahlleiste>.mulde>.nl-knopf{display:none}
+/* 3. Drei Bereiche: Bogenbilder mit runden Zeichen, Kacheln mit Bild bis an den Rand */
+.bereich:not(.druckblatt){align-items:center;text-align:center;gap:0}
+.bereich:not(.druckblatt) .bild{width:100%;aspect-ratio:4/5;border-radius:999px 999px 22px 22px;overflow:hidden}
+.bereiche.zwei .bereich .bild{aspect-ratio:5/4;border-radius:400px 400px 22px 22px}
+.bereich:not(.druckblatt) .bild img{border-radius:inherit}
+.bereich:not(.druckblatt) .btext{align-items:center;width:100%}
+.bereich:not(.druckblatt) .roem{position:relative;z-index:2;display:grid;place-items:center;width:46px;height:46px;margin-top:-23px;border-radius:50%;font-size:17px;color:#f6eedf;background:rgba(25,16,11,.82);border:1px solid rgba(230,207,174,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.bereich:not(.druckblatt) h3{margin-top:18px}
+.bereich:not(.druckblatt) .leise{font:500 13px/1.5 var(--text);letter-spacing:.12em;text-transform:uppercase}
+.bereich:not(.druckblatt) .link{border:1px solid rgba(230,207,174,.45);border-radius:99px;padding:10px 20px;margin-top:auto;font:500 13px/1 var(--text);letter-spacing:.12em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px;transition:background .25s,color .25s}
+.bereich:not(.druckblatt):hover .link{background:linear-gradient(#fcf9f2,#eee2ca);color:#19100b;border-color:transparent}
+.kachel{align-items:center;justify-content:center;text-align:center}
+.kachel .ktext{align-items:center;padding:22px 18px}
+.kachel::after{background:linear-gradient(180deg,rgba(10,8,2,.38),rgba(10,8,2,.52))!important}
+/* 4. Hintergrund: Steinwand aus dem Haus statt des weichen Braunverlaufs */
+.kulisse{background:#15110a url(img/hg-stein.webp) center/cover no-repeat}
+.kulisse::before{background:radial-gradient(1100px 700px at 78% 8%,rgba(217,170,110,.12),transparent 60%),linear-gradient(180deg,rgba(10,8,4,.25),rgba(10,8,4,.45))}
+@media (max-width:760px){.wahlleiste>a:first-child,.wahlleiste>span:last-child{display:none}.wahlleiste{justify-content:center}.wahlleiste>.wahl{margin:0 auto;max-width:100%}}
+@media (max-width:440px){.wahlleiste{padding:10px 8px 0}.wahlleiste>.wahl{padding:0 4px;gap:0;letter-spacing:.03em}.wahlleiste>.wahl a{padding:7px 6px}}

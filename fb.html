@@ -17,7 +17,7 @@
 <div class="oben">
  <aside class="spalte">
   <section class="flaeche marke ton-hell tapete">
-   <img class="logo wort" src="img/tide-logo-kiefer.svg" alt="TIDE Boutique Hotel Hamburg" style="aspect-ratio:3300/1062">
+   <img class="logo wort" src="img/tide-logo-kalk.svg" alt="TIDE Boutique Hotel Hamburg" style="aspect-ratio:3300/1062">
    <p class="etikett mitte ort">Övelgönne, Hamburg</p>
    <div class="wkopf etikett"><span>Karten & Preise</span><span>Tasten 1–3</span></div>
    <nav class="tools"><a class="tool" href="#" data-k="1" data-o="KINILAW"><span class="taste">1</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 1-3 4-3 7h3v11"/></svg><span class="tt"><b>KINILAW</b><small>Philippinisch, roher Fisch · veröffentlicht</small></span></a><a class="tool" href="#" data-k="2" data-o="MARISMA"><span class="taste">2</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 1-3 4-3 7h3v11"/></svg><span class="tt"><b>MARISMA</b><small>Spanisch · veröffentlicht</small></span></a><a class="tool" href="#" data-k="3" data-o="ARVE"><span class="taste">3</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 1-3 4-3 7h3v11"/></svg><span class="tt"><b>ARVE</b><small>Schweiz · veröffentlicht</small></span></a><a class="tool" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg><span class="tt"><b>Allergenliste</b><small>14 Hauptallergene</small></span></a><a class="tool" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><rect x="7.5" y="6.5" width="9" height="11"/></svg><span class="tt"><b>Aushang</b><small>Karten und Preise</small></span></a></nav>
@@ -429,12 +429,14 @@ document.querySelectorAll('a[href="#"]').forEach(a=>a.addEventListener('click',e
  const DAUER=()=>Math.max(0,reihe.length-1)*70+900;
  reihe.forEach((li,i)=>li.style.setProperty('--ri',i));
  const an=()=>mq.matches&&k.classList.contains('held--zieht');
+ const wl=document.querySelector('.wahlleiste');
+ const kopf=()=>{if(wl)wl.classList.toggle('wl-aus',an()&&zustand!=='held'&&scrollY<140);};
  function runter(){if(zustand!=='held')return;zustand='zieht';sperre=Date.now()+DAUER()+500;scrollTo(0,0);
-  H.classList.remove('held-zu-inhalt');k.classList.add('held--hoch');
-  clearTimeout(uhr);uhr=setTimeout(()=>{k.classList.add('held--weg');zustand='unten';binde();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(zustand==='unten')H.classList.remove('held-zu');}));},DAUER());}
+  H.classList.remove('held-zu-inhalt');k.classList.add('held--hoch');kopf();
+  clearTimeout(uhr);uhr=setTimeout(()=>{k.classList.add('held--weg');zustand='unten';kopf();binde();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(zustand==='unten')H.classList.remove('held-zu');}));},DAUER());}
  function hoch(){if(zustand!=='unten'||scrollY>2)return;zustand='zieht';sperre=Date.now()+DAUER()+500;
   k.classList.remove('held--weg');requestAnimationFrame(()=>{if(zustand!=='zieht')return;H.classList.add('held-zu');requestAnimationFrame(()=>{if(zustand==='zieht')k.classList.remove('held--hoch');});});
-  clearTimeout(uhr);uhr=setTimeout(()=>{zustand='held';binde();},DAUER());}
+  clearTimeout(uhr);uhr=setTimeout(()=>{zustand='held';kopf();binde();},DAUER());}
  function rad(e){if(!an())return;
   if(zustand==='held'||zustand==='zieht'||Date.now()<sperre){if(zustand!=='unten'||scrollY<=2)e.preventDefault();}
   if(Date.now()<sperre)return;
@@ -448,9 +450,9 @@ document.querySelectorAll('a[href="#"]').forEach(a=>a.addEventListener('click',e
  addEventListener('keydown',e=>{if(!an()||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   const r=['ArrowDown','PageDown',' ','End'].includes(e.key),h=['ArrowUp','PageUp','Home'].includes(e.key);
   if(zustand==='held'&&r){e.preventDefault();runter();}else if(zustand==='unten'&&scrollY<=2&&h){e.preventDefault();hoch();}});
- addEventListener('scroll',binde,{passive:true});
+ addEventListener('scroll',()=>{kopf();binde();},{passive:true});
  function richte(){const ein=mq.matches;k.classList.toggle('held--zieht',ein);
-  if(!ein){H.classList.remove('held-zu','held-zu-inhalt');k.classList.remove('held--hoch','held--weg');zustand='held';binde();return;}
+  if(!ein){H.classList.remove('held-zu','held-zu-inhalt');k.classList.remove('held--hoch','held--weg');zustand='held';kopf();binde();return;}
   if(zustand==='held'){H.classList.add('held-zu','held-zu-inhalt');scrollTo(0,0);}binde();}
  richte();
  if(location.hash&&mq.matches)runter();

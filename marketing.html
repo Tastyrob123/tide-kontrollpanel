@@ -17,7 +17,7 @@
 <div class="oben">
  <aside class="spalte">
   <section class="flaeche marke ton-hell tapete">
-   <img class="logo wort" src="img/tide-logo-kiefer.svg" alt="TIDE Boutique Hotel Hamburg" style="aspect-ratio:3300/1062">
+   <img class="logo wort" src="img/tide-logo-kalk.svg" alt="TIDE Boutique Hotel Hamburg" style="aspect-ratio:3300/1062">
    <p class="etikett mitte ort">Övelgönne, Hamburg</p>
    <div class="wkopf etikett"><span>Marketing</span><span>Tasten 1–5</span></div>
    <nav class="tools"><a class="tool" href="#" data-k="1"><span class="taste">1</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span class="tt"><b>Ihre Website</b><small>Ein Entwurf wartet</small></span><span class=badge>1</span></a><a class="tool" href="#" data-k="2"><span class="taste">2</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11"/></svg><span class="tt"><b>Logo & Farben</b><small>48 Fotos · 22 Dateien</small></span></a><a class="tool" href="#" data-k="3"><span class="taste">3</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2 0-1.5-1.5-1.5-1.5-3 0-1 1-2 2.5-2H18a3 3 0 0 0 3-3c0-4.5-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg><span class="tt"><b>Ihr Markenbuch</b><small>6 Farben · 48 Fotos</small></span></a><a class="tool" href="#" data-k="4"><span class="taste">4</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3M7 14h10v7H7z"/></svg><span class="tt"><b>Druck & Instagram</b><small>62 Vorlagen in 15 Arten</small></span></a><a class="tool" href="#" data-k="5"><span class="taste">5</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.5"/></svg><span class="tt"><b>Ihre Sticker</b><small>24 Sticker · alles gesichert</small></span></a></nav>
@@ -350,12 +350,14 @@ document.querySelectorAll('a[href="#"]').forEach(a=>a.addEventListener('click',e
  const DAUER=()=>Math.max(0,reihe.length-1)*70+900;
  reihe.forEach((li,i)=>li.style.setProperty('--ri',i));
  const an=()=>mq.matches&&k.classList.contains('held--zieht');
+ const wl=document.querySelector('.wahlleiste');
+ const kopf=()=>{if(wl)wl.classList.toggle('wl-aus',an()&&zustand!=='held'&&scrollY<140);};
  function runter(){if(zustand!=='held')return;zustand='zieht';sperre=Date.now()+DAUER()+500;scrollTo(0,0);
-  H.classList.remove('held-zu-inhalt');k.classList.add('held--hoch');
-  clearTimeout(uhr);uhr=setTimeout(()=>{k.classList.add('held--weg');zustand='unten';binde();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(zustand==='unten')H.classList.remove('held-zu');}));},DAUER());}
+  H.classList.remove('held-zu-inhalt');k.classList.add('held--hoch');kopf();
+  clearTimeout(uhr);uhr=setTimeout(()=>{k.classList.add('held--weg');zustand='unten';kopf();binde();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(zustand==='unten')H.classList.remove('held-zu');}));},DAUER());}
  function hoch(){if(zustand!=='unten'||scrollY>2)return;zustand='zieht';sperre=Date.now()+DAUER()+500;
   k.classList.remove('held--weg');requestAnimationFrame(()=>{if(zustand!=='zieht')return;H.classList.add('held-zu');requestAnimationFrame(()=>{if(zustand==='zieht')k.classList.remove('held--hoch');});});
-  clearTimeout(uhr);uhr=setTimeout(()=>{zustand='held';binde();},DAUER());}
+  clearTimeout(uhr);uhr=setTimeout(()=>{zustand='held';kopf();binde();},DAUER());}
  function rad(e){if(!an())return;
   if(zustand==='held'||zustand==='zieht'||Date.now()<sperre){if(zustand!=='unten'||scrollY<=2)e.preventDefault();}
   if(Date.now()<sperre)return;
@@ -369,9 +371,9 @@ document.querySelectorAll('a[href="#"]').forEach(a=>a.addEventListener('click',e
  addEventListener('keydown',e=>{if(!an()||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   const r=['ArrowDown','PageDown',' ','End'].includes(e.key),h=['ArrowUp','PageUp','Home'].includes(e.key);
   if(zustand==='held'&&r){e.preventDefault();runter();}else if(zustand==='unten'&&scrollY<=2&&h){e.preventDefault();hoch();}});
- addEventListener('scroll',binde,{passive:true});
+ addEventListener('scroll',()=>{kopf();binde();},{passive:true});
  function richte(){const ein=mq.matches;k.classList.toggle('held--zieht',ein);
-  if(!ein){H.classList.remove('held-zu','held-zu-inhalt');k.classList.remove('held--hoch','held--weg');zustand='held';binde();return;}
+  if(!ein){H.classList.remove('held-zu','held-zu-inhalt');k.classList.remove('held--hoch','held--weg');zustand='held';kopf();binde();return;}
   if(zustand==='held'){H.classList.add('held-zu','held-zu-inhalt');scrollTo(0,0);}binde();}
  richte();
  if(location.hash&&mq.matches)runter();
